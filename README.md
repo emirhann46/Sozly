@@ -1,73 +1,90 @@
-# Sozly
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/sozly-dark.svg">
+    <img src="docs/assets/sozly.svg" width="182" alt="Sozly">
+  </picture>
+  <h2>Translate text you can’t copy.</h2>
+  <p>Click a word or double-click a sentence in a scan, screenshot or desktop app.<br>Once your languages are installed, Sozly reads and translates on your device.</p>
+  <p><strong>English</strong> · <a href="README.tr.md" lang="tr">Türkçe</a> &nbsp; · &nbsp; <a href="INSTALL.md">Install</a> · <a href="#using-sozly">How to use</a> · <a href="#languages">Languages</a></p>
+  <img src="docs/assets/sozly-demo.gif" width="100%" alt="The Linux recording shows lighthouse translated to faro, then a full sentence. Editing dawn to sunset changes the Spanish translation from al amanecer to al atardecer.">
+  <p><sub>Portable preview on Linux &nbsp;·&nbsp; English → Spanish &nbsp;·&nbsp; <a href="docs/assets/sozly-still.png">Still image</a></sub></p>
+</div>
 
-[Türkçe](README.tr.md) · [Overview](docs/intro.html#en) · [Installation](INSTALL.md) · [Portable preview](PORTABLE.md)
+## Start on Linux
 
-**Translate the sentence you’re reading, even when you can’t copy it.** Sozly can select a word in a screenshot, a line of a scanned document or a passage in a desktop application. Once you install a language pair and the source OCR data, recognition and translation run locally.
-
-![A sentence selected in an English article with the Spanish translation beside it](docs/images/translation.png)
-
-The portable client running on Linux reads “This beautiful garden is full of flowers.” and translates it to “Este hermoso jardín está lleno de flores.” The sidebar stays out of the selection. The text in this example is a public test fixture.
-
-## Try a language pair
-
-Follow the [installation guide](INSTALL.md) to install Python dependencies and Tesseract. In the project folder, with your environment active, run these commands on Linux.
+1. [Download the ZIP](https://github.com/emirhann46/Sozly/archive/refs/heads/main.zip) or use **Code → Download ZIP**. Extract the entire folder.
+2. Follow the [installation guide](INSTALL.md) for Python, Tesseract and your desktop’s capture tool. Activate the virtual environment in the project folder.
+3. Try the English → Spanish example. The first command downloads the translation model and English text recognition data.
 
 ```sh
-python3 sozly.py setup --list
 python3 sozly.py setup --pair en-es
-python3 sozly.py translate --text "Hello! How are you?"
 python3 sozly.py run
 ```
 
-The example downloads the English-to-Spanish model and English OCR data. Use `setup --pair en-tr --both` for English and Turkish in both directions. The bundled Argos catalog lists **100 direct translation directions across 50 languages**. Each direction is separate. Check the list before installing. When a direct model is missing, Sozly can use two installed models with English in between. This can change a translation’s meaning. Preview the routes and required downloads without installing anything.
+**Want a different pair?** Open [docs/index.html](docs/index.html) in your browser from the extracted folder. Choose your languages, preview the downloads with `--dry-run` and copy the command. The page needs its neighboring files. GitHub displays the HTML source.
+
+**Platforms.** The default Linux interface uses GTK and shows results in the main window. The [portable preview](PORTABLE.md) in the recording shows a floating translation. It was tested on Linux with a sample image. Native Windows and macOS testing is pending. The app’s controls are in Turkish.
+
+## Using Sozly
+
+In the Linux window, click **Ekrandan seç** or press **Ctrl + Shift + S**. The window hides and Sozly captures your screen. Try these three gestures on the same sentence.
+
+| To translate | Gesture |
+| --- | --- |
+| **lighthouse** | Click the word. |
+| **the lighthouse** | Drag from *the* to *lighthouse*. |
+| **We walk to the lighthouse at dawn.** | Double-click any word in the sentence. |
+
+In the recording, *lighthouse* becomes *faro*. The sentence becomes *Caminamos al faro al amanecer.* Edit *dawn* to *sunset* and the ending changes to *al atardecer*.
+
+Click just past the last word to select a line. Drag across lines for a longer passage. Press **Esc** to leave selection mode.
+
+<details>
+<summary><strong>Fix a missed word or a broken sentence</strong></summary>
+
+Small text, missing punctuation and complex columns can confuse recognition. Drag a rectangle from empty space to rescan at higher magnification. The portable preview also supports Shift + drag. You can edit the recognized text and press **Ctrl + Enter** in GTK. The portable preview translates as you type or immediately on **Enter**.
+
+</details>
+
+<details>
+<summary><strong>Set a keyboard shortcut</strong></summary>
+
+In Linux settings, open **Kısayol**. On KDE, enter a combination and click **Uygula**. Sozly checks for conflicts before assigning its launcher. On other desktops, copy the command into your system keyboard settings. Use `python3 sozly.py run --capture` to start selection directly. See the [portable guide](PORTABLE.md) for Windows and macOS shortcuts.
+
+</details>
+
+## Languages
+
+The bundled Argos catalog lists **50 languages and 100 direct translation directions**. Choose the directions you need. For English ↔ Turkish, run `python3 sozly.py setup --pair en-tr --both`. Some pairs use two installed models with English as an intermediate language. This can change the meaning.
+
+<details>
+<summary><strong>Preview a language group, manage models or translate in the terminal</strong></summary>
 
 ```sh
+python3 sozly.py setup --list
 python3 sozly.py setup --languages tr,en,es,de --dry-run
 python3 sozly.py setup --pair tr-en --pair de-es --dry-run
 ```
 
-Remove `--dry-run` to install. For example, the first plan covers twelve directions with six translation packages. The plan also lists the OCR language data.
+The four-language plan covers twelve directions with six models. It also lists the OCR data needed to read text in each source language. Remove `--dry-run` to install. To inspect installed models or translate with your saved direction, use these commands.
 
-![Language selection and model management](docs/images/languages.png)
+```sh
+python3 sozly.py models
+python3 sozly.py translate --text "Hello! How are you?"
+```
 
-**Prefer a visual guide?** On GitHub, select **Code → Download ZIP**. Extract the whole archive and open [docs/index.html](docs/index.html) in a local browser. The command builder uses neighboring files, so saving the HTML alone won’t work. Select `--dry-run` to preview downloads. GitHub’s file viewer displays the source code.
+![Linux settings showing language selection and installed model controls](docs/images/languages.png)
 
-## Select what you need
+</details>
 
-On Linux, click **Ekrandan seç** or press **Ctrl + Shift + S** while the GTK window is active. The app hides its window and captures the screen. After you select text, the translation appears in the main window. The portable preview shows a floating result, as in the screenshot.
+## Privacy and scope
 
-| Action | Result |
-| --- | --- |
-| Click a word | Translate the word. |
-| Double-click a word | Select the surrounding sentence, including wrapped lines when their layout is clear. |
-| Click just beyond the last word | Translate the line. |
-| Drag from one word to another | Select a phrase or part of a paragraph. |
-| Drag a rectangle from empty space | Read the region again at higher magnification. |
-| Edit the recognized text | Press Ctrl + Enter in GTK. The portable preview updates as you type and supports Enter. |
-| Press Esc | Close the overlay. |
+Only explicit model, OCR and catalog downloads need the network after setup. Tesseract reads your screen locally and CTranslate2 translates the selection. GTK removes temporary captures from Spectacle or grim after reading them. Your clipboard manager may retain copied results.
 
-Tiny type, missing punctuation and unusual column layouts can confuse OCR. If two words merge, try a tighter rectangle or edit the text. This project has a Turkish interface.
+This repository contains the multilingual Community edition. The separate personal English–Turkish build has dictionaries, synonyms and verb tables. Those extras are outside this package.
 
-## Optional keyboard shortcut
+[Report a problem](https://github.com/emirhann46/Sozly/issues) with your desktop, display scale, language direction and a public example showing what you expected and what happened. Please leave private screen content out of reports.
 
-On Linux, open settings and choose **Kısayol**. KDE users can type a combination, then click **Uygula**. Sozly checks for conflicts before assigning its own launcher. On other desktops, copy the command and bind it in system keyboard settings. To start selection directly, use `python3 sozly.py run --capture`. For Windows and macOS shortcut options, see [PORTABLE.md](PORTABLE.md).
+[Project story](docs/Launch-EN.md) · [Interactive tour](docs/intro.html#en) · [MIT license](LICENSE) · [Third-party and model licenses](THIRD_PARTY_NOTICES.md)
 
-## Platforms and privacy
-
-Linux is the main target. Screen capture depends on desktop permissions and the tools described in [INSTALL.md](INSTALL.md). The [Windows and macOS client](PORTABLE.md) is a source preview. Its interface was tested on Linux. Native Windows and macOS testing is pending.
-
-Setup downloads the selected models and OCR files. Refreshing the catalog also uses the network. During translation the app reads the captured screen locally with Tesseract and translates the selection with CTranslate2. The GTK client uses a temporary local image when capturing through Spectacle or grim and removes it after reading. Copying puts the result on your system clipboard, where clipboard history may retain it.
-
-This repository contains the multilingual Community edition. The separate personal English–Turkish build includes dictionaries, synonyms and verb tables. Those extras are outside this distribution.
-
-## Read the project story
-
-[English](docs/Launch-EN.md) · [Türkçe](docs/Tanitim-TR.md)
-
-## Report a reading problem
-
-Please include your desktop environment, display scaling, language direction, expected text and what you actually saw. A recreated example using public text is ideal. Leave personal screen content out of reports.
-
-## License and development
-
-The application source uses the [MIT license](LICENSE). Downloaded data and third-party components have [separate notices](THIRD_PARTY_NOTICES.md). The project was developed with substantial AI assistance, including implementation, tests and documentation.
+Implementation, tests and documentation were developed with substantial AI assistance.

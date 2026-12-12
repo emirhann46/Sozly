@@ -3,21 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-bnLLZ9w5ZYKaVdVdX6xIzlk1XszbuM9zRmU24o48Mrc='; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Sozly · Kurulum</title>
   <link rel="stylesheet" href="builder.css">
+  <meta name="theme-color" content="#F2F8F6">
+  <style>
+/* Sozly brand layer. Keep the shared builder logic and base layout unchanged. */
+:root{--text:#123f42;--sub:#476467;--accent:#0a705d;--line:#cfdfda;--pale:#e7f2ec;--gold:#ffc65b}
+body{background:#f2f8f6;color:var(--text);font-family:"Segoe UI",Arial,"Liberation Sans",sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:26px 0 23px;border-color:#d5e4de}
+.brand{display:inline-flex;flex-shrink:0;text-decoration:none;line-height:1}
+.brand img{display:block;width:150px;height:auto;max-height:44px}
+nav{gap:25px}
+nav>a{font-size:14px;font-weight:600;text-decoration:none}
+nav>a:hover{text-decoration:underline}
+.locales{padding:3px;border-radius:10px;background:#fff;border-color:#ccded6}
+.locales button{min-height:32px;min-width:43px;border-radius:7px}
+.locales button[aria-pressed=true]{background:var(--text)}
+h1{max-width:780px;margin-top:52px;font-size:clamp(34px,4.3vw,50px);font-weight:730;letter-spacing:-.045em;line-height:1.12}
+.intro{max-width:690px;margin-top:15px;margin-bottom:32px;line-height:1.65;font-size:17px}
+.workbench{gap:22px;align-items:stretch}
+#options{border-color:#d3e2da;border-radius:18px;background:#fff}
+#terminal{background:#123f42;border:1px solid #123f42;border-radius:18px}
+section{padding:30px}
+.step{gap:10px;margin-bottom:26px}
+.step b{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;font-size:12px;font-weight:700;color:#0a705d;background:#e5f1ea}
+h2{font-size:19px;font-weight:690;letter-spacing:-.025em}
+#terminal .step b{background:#2b5c5a;color:#edfff2}
+label{font-size:14px;font-weight:620}
+select{min-height:48px;padding:11px 12px;border-color:#b9cfc3;border-radius:8px;line-height:1.4;background:#fff;color:#183e3e}
+select:hover{border-color:#0a705d}
+.pair{gap:11px;margin:22px 0}
+#swap{width:36px;min-height:36px;margin-bottom:6px;background:#e7f2ec;color:#0a705d}
+#swap:hover{background:#d0e8da}
+#chips{gap:7px;padding-top:10px;padding-bottom:15px}
+#chips button{border:1px solid #c9ded0;background:#edf6ef;color:#0a705d;border-radius:7px;padding:5px 9px}
+#chips button:hover{background:#daeedf}
+.note{font-size:13px;line-height:1.6;margin-top:8px;max-width:42ch}
+#terminal .step{margin-bottom:29px}
+.shell{gap:12px;color:#c1d8d5;align-items:baseline}
+#pair{color:#d7f6e5;letter-spacing:0;font-size:14px}
+#count{text-align:right;white-space:nowrap;font-size:12px}
+#terminal pre{min-height:105px;margin-top:12px;margin-bottom:20px;padding:17px 16px;border-color:#4c7272;border-radius:9px;background:#0c3033;color:#f6fffb}
+#command{font-size:15px;line-height:1.7}
+.dry{font-size:13px;line-height:1.5;margin:16px 0 20px;color:#e3f0eb;align-items:flex-start}
+.dry input{flex-shrink:0;margin-top:1px;accent-color:#ffc65b}
+#copy{min-height:47px;background:#ffc65b;color:#123f42;border-radius:8px;font-weight:720;font-size:14px}
+#copy:hover{background:#ffd483}
+#copy:disabled{background:#cbbe9e;color:#24494a}
+#copied{padding-top:5px;color:#d8f8e4;font-size:12px;min-height:25px}
+#terminal p{color:#c0d9d4;font-size:13px;margin-top:18px;margin-bottom:8px}
+#launch{display:block;background:#245153;padding:10px 12px;border-radius:7px;font-size:13px;color:#effff5;line-height:1.6}
+aside{margin:24px 0 35px;gap:16px;font-size:13px;line-height:1.6}
+aside>a{font-size:14px}
+footer{border-color:#d5e4de;font-size:12px;line-height:1.6;padding:18px 0 24px}
+button:focus-visible,select:focus-visible,input:focus-visible,code:focus-visible,a:focus-visible{outline:3px solid #0a705d;outline-offset:3px}
+#terminal :focus-visible{outline-color:#ffc65b}
+@media(min-width:851px){.workbench{grid-template-columns:1.04fr 1fr}}
+@media(max-width:850px){header{padding-top:22px;padding-bottom:20px}h1{margin-top:38px;font-size:42px}.intro{font-size:16px;max-width:53ch}section{padding:27px}aside{margin-bottom:28px}}
+@media(max-width:500px){header{padding-top:19px;padding-bottom:18px}.brand img{width:116px;max-height:36px}nav{gap:12px}nav>a{font-size:12px}.locales button{min-width:34px;min-height:30px;padding:4px 6px}h1{margin-top:34px;font-size:34px;max-width:14ch}.intro{font-size:15px;line-height:1.65;margin-top:14px;margin-bottom:25px}.workbench{gap:16px}section{padding:22px 19px}.step{margin-bottom:23px}h2{font-size:18px}.pair{gap:8px;margin-top:20px;margin-bottom:21px}.pair #swap{margin:0 auto -10px;width:35px;min-height:35px}select{font-size:15px}.shell{gap:8px}#count{font-size:11px}#command{font-size:14px}#terminal pre{min-height:100px;padding:14px}aside{margin-top:21px;font-size:13px}aside>a{display:inline-block;margin-bottom:6px}footer{font-size:11px}}
+</style>
   <script src="catalog.js" defer></script>
   <script src="builder.js" defer></script>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
-        <rect width="40" height="40" rx="12" fill="#116451"/>
-        <path d="M10 14h17m-17 6h11m-11 6h14m1-5 5 5-5 5" stroke="#ecffe9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
-      Sozly
-    </div>
+    <a class="brand" href="https://github.com/emirhann46/Sozly" aria-label="Sozly GitHub">
+      <img src="assets/sozly.svg" alt="Sozly" width="150" height="44">
+    </a>
     <nav><a id="readme" href="https://github.com/emirhann46/Sozly/blob/main/README.tr.md">README</a><div class="locales"><button id="tr" lang="tr">TR</button><button id="en" lang="en">EN</button></div></nav>
   </header>
   <main>
@@ -26,7 +79,7 @@
     <noscript>JavaScript gerekli. Alternatif olarak terminalde python3 sozly.py setup --list komutunu çalıştırın.</noscript>
     <div class="workbench">
       <section id="options">
-        <div class="step"><b>01</b><h2 data-i="pick">Kurulum seçenekleri</h2></div>
+        <div class="step"><b aria-hidden="true">1</b><h2 data-i="pick">Kurulum seçenekleri</h2></div>
         <label for="platform" data-i="system">İşletim sistemi</label>
         <select id="platform">
           <option value="linux">Linux</option>
@@ -47,7 +100,7 @@
         <p class="note" id="reverse"></p>
       </section>
       <section id="terminal">
-        <div class="step"><b>02</b><h2 data-i="install">Kurulum komutu</h2></div>
+        <div class="step"><b aria-hidden="true">2</b><h2 data-i="install">Kurulum komutu</h2></div>
         <div class="shell"><span id="pair"></span><span id="count"></span></div>
         <pre><code id="command" tabindex="0"></code></pre>
         <label class="both dry"><input type="checkbox" id="dry"><span data-i="dry">Yalnızca planı göster (indirme yapma)</span></label>
