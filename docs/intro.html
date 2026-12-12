@@ -44,7 +44,7 @@ mark{color:inherit;background:linear-gradient(transparent 12%,var(--sun) 12% 94%
 .note{min-height:3.2em;margin-top:14px}
 .setup{display:grid;grid-template-columns:36fr 64fr;gap:6%}
 .setup p{margin:16px 0}
-pre{background:var(--ink);color:white;padding:18px 24px;border-radius:10px;overflow-x:auto;font:clamp(12px,1.23vw,17px)/1.9 monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);color:white;padding:18px 24px;border-radius:10px;overflow-x:auto;font:clamp(12px,1.23vw,17px)/1.9 monospace}
 .setup>div{min-width:0}
 .setup p:first-child{margin-top:0}
 footer{padding-block:24px 40px;border-top:1px solid var(--rule);font-size:15px;flex-wrap:wrap}
@@ -67,8 +67,8 @@ dialog button:focus-visible{outline-color:#ffc65b}
 <a href="#setup" class="call" data-en="Get started on Linux">Linux’ta başla</a>
 </div>
 <figure>
-<button id="zoom" aria-haspopup="dialog"><img id="demo" src="assets/sozly-still.png" data-recording="assets/sozly-demo.gif" width="960" height="694" alt="Sozly · We walk to the lighthouse at dawn. → Caminamos al faro al amanecer."></button>
-<figcaption><span data-en="Portable preview on Linux · English → Spanish">Linux’ta taşınabilir önizleme · İngilizce → İspanyolca</span>
+<button id="zoom" aria-haspopup="dialog"><img id="demo" src="assets/sozly-still.png" data-recording="assets/sozly-demo.gif" width="960" height="694" alt="Sozly · We walk to the beach every morning. → Her sabah plaja yürüyoruz."></button>
+<figcaption><span data-en="Portable preview on Linux · English → Turkish">Linux’ta taşınabilir önizleme · İngilizce → Türkçe</span>
 <span class="controls"><button id="play" aria-pressed="false" aria-controls="demo">Kaydı oynat</button><button id="enlarge" aria-haspopup="dialog" data-en="Enlarge">Büyüt</button></span></figcaption>
 </figure>
 </section>
@@ -78,22 +78,25 @@ dialog button:focus-visible{outline-color:#ffc65b}
 <div class="steps"><button aria-pressed="true" data-en="Word">Kelime</button><button aria-pressed="false" data-en="Phrase">İfade</button><button aria-pressed="false" data-en="Sentence">Cümle</button></div>
 </div>
 <div aria-live="polite">
-<blockquote lang="en" id="phrase">We walk to the <mark>lighthouse</mark> at dawn.</blockquote>
+<blockquote lang="en" id="phrase">We walk to the beach every <mark>morning.</mark></blockquote>
 <p class="note" id="hint"></p>
 </div>
 </section>
 <section id="setup" class="setup">
 <div><h2 data-en="Choose your languages.">Dillerini seç.</h2>
 <p data-en="The catalog lists 100 direct translation directions across 50 languages. Some pairs use English as an intermediate language, which may change the meaning.">Katalogda 50 dil için 100 doğrudan çeviri yönü var. Bazı dil çiftlerinde İngilizce üzerinden çeviri yapılır. Ara dil anlam kaybına yol açabilir.</p>
-<a href="https://github.com/emirhann46/Sozly/blob/main/INSTALL.md" data-en="Open the installation guide">Kurulum rehberini aç</a></div>
-<div><p data-en="Install Python, Tesseract and the required packages. Activate the virtual environment in the project folder. The first command downloads the English-to-Spanish model and English text recognition data.">Python, Tesseract ve gereken paketleri kur. Proje klasöründe sanal ortamı etkinleştir. İlk komut İngilizceden İspanyolcaya çeviri modelini ve İngilizce metin tanıma verilerini indirir.</p>
-<pre tabindex="0">python3 sozly.py setup --pair en-es
-python3 sozly.py run</pre>
-<p data-en="In Linux GTK, click Ekrandan seç to start. Your translation appears in the main window. If words merge, draw a rectangle around them or edit the text. The portable interface shown here was tested on Linux with a sample image. Native Windows and macOS testing is pending.">Linux’ta GTK sürümünde Ekrandan seç düğmesine bas. Çeviriyi ana pencerede göreceksin. Birleşen kelimeleri dikdörtgen içine alarak yeniden okutabilir veya metni düzeltebilirsin. Kayıttaki taşınabilir arayüz Linux’ta örnek bir görüntüyle denendi. Windows ve macOS’ta henüz denenmedi.</p></div>
+<a href="https://github.com/emirhann46/Sozly/blob/main/INSTALL.md" data-en="Open the installation guide">Kurulum rehberini aç</a>
+<p><button id="setupRecording" aria-haspopup="dialog" data-recording="assets/sozly-setup.gif" class="call" data-en="Watch setup and shortcuts">Dil ve kısayol ayarlarını izle</button></p></div>
+<div><p data-en="Install Python, Tesseract and the required packages. Activate the virtual environment in the project folder. The setup command downloads the English-to-Turkish model and English text recognition data.">Python, Tesseract ve gereken paketleri kur. Proje klasöründe sanal ortamı etkinleştir. Kurulum komutu İngilizceden Türkçeye çeviri modelini ve İngilizce metin tanıma verilerini indirir.</p>
+<pre tabindex="0">python3 -m pip install -r requirements-portable.txt
+python3 sozly.py setup --pair en-tr
+python3 sozly.py run --ui portable</pre>
+<p data-en="Use Ekrandaki metni seç in the portable preview. It was tested on Linux with a sample image. Windows and macOS are awaiting native testing. For Linux Wayland, follow the GTK guide. In GTK, Ekrandan seç opens the selection and the main window shows the result.">Taşınabilir önizlemede Ekrandaki metni seç düğmesine bas. Bu arayüz Linux’ta örnek bir görüntüyle denendi. Windows ve macOS’ta henüz denenmedi. Linux Wayland için GTK rehberini izle. GTK’da Ekrandan seç ile başla, çeviriyi ana pencerede gör.</p>
+<p data-en="The setup recording adds German, previews the installation plan and shows an optional KDE shortcut. Pick a free combination if you already use Ctrl + D for bookmarks.">Ayar kaydında Almanca ekleniyor, kurulum planı gösteriliyor ve KDE’de isteğe bağlı bir kısayol seçiliyor. Ctrl + D ile yer imi ekliyorsan boş bir tuş birleşimi seç.</p></div>
 </section>
 </main>
-<footer><span data-en="Sozly · Open-source screen translation">Sozly · Açık kaynak ekran çevirisi</span><a href="https://github.com/emirhann46/Sozly" data-en="Source on GitHub">GitHub’da kaynak kod</a><a href="#top" data-en="Back to top">Başa dön</a></footer>
-<dialog id="imageView" aria-label="Sozly · English → Español"><img alt="Sozly · We walk to the lighthouse at dawn. → Caminamos al faro al amanecer."><button data-en="Close (Esc)">Kapat (Esc)</button></dialog>
+<footer><span data-en="Sozly · Open-source screen translation">Sozly · Açık kaynak ekran çevirisi</span><a href="https://github.com/emirhann46/Sozly/blob/main/docs/i18n/README.md" data-en="Guides in 50 languages">50 dilde kullanım rehberi</a><a href="https://github.com/emirhann46/Sozly" data-en="Source on GitHub">GitHub’da kaynak kod</a><a href="#top" data-en="Back to top">Başa dön</a></footer>
+<dialog id="imageView" aria-label="Sozly · English → Türkçe"><img alt="Sozly · We walk to the beach every morning. → Her sabah plaja yürüyoruz."><button data-en="Close (Esc)">Kapat (Esc)</button></dialog>
 <script>
 const byId=id=>document.getElementById(id);
 let lang='tr',selection=0,playing=false;
@@ -101,12 +104,12 @@ const steps=[...document.querySelectorAll('.steps button')];
 const labels=[...document.querySelectorAll('[data-en]')];
 labels.forEach(label=>label.dataset.tr=label.textContent);
 const hints={
-tr:['Uygulamada lighthouse kelimesine tıkla. İspanyolca karşılığı faro.','İki kelimeyi birlikte çevirmek için “the lighthouse” ifadesinin üzerinde sürükle.','Çift tıkla. Çeviri “Caminamos al faro al amanecer.” olur. Kaynak metinde dawn yerine sunset yazınca cümlenin sonu al atardecer olarak değişir.'],
-en:['Click lighthouse in the app. The Spanish translation is faro.','Drag across “the lighthouse” to translate both words together.','Double-click to get “Caminamos al faro al amanecer.” Edit dawn to sunset and the ending changes to al atardecer.']};
+tr:['Kelimeyi tek başına görmek için üzerine bir kez tıkla.','“every morning” ifadesi boyunca sürükle. Türkçe karşılığı “her sabah”.','Çift tıkla. Çeviri “Her sabah plaja yürüyoruz.” olur. “morning” yerine “evening” yazınca sonuç “Her akşam plaja yürüyoruz.” olarak değişir.'],
+en:['Click a word to see it on its own.','Drag across “every morning” for the Turkish phrase “her sabah”.','Double-click to see “Her sabah plaja yürüyoruz.” Edit “morning” to “evening” and the result becomes “Her akşam plaja yürüyoruz.”']};
 function select(i){
 selection=i;
-const tokens=['We','walk','to','the','lighthouse','at','dawn.'];
-const first=[4,3,0][i],last=[4,4,6][i],mark=document.createElement('mark');
+const tokens=['We','walk','to','the','beach','every','morning.'];
+const first=[6,5,0][i],last=6,mark=document.createElement('mark');
 mark.textContent=tokens.slice(first,last+1).join(' ');
 byId('phrase').replaceChildren(first?tokens.slice(0,first).join(' ')+' ':'',mark,last<6?' '+tokens.slice(last+1).join(' '):'');
 steps.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
@@ -127,7 +130,12 @@ labels.forEach(label=>label.textContent=label.dataset[lang]);select(selection);p
 }
 for(const code of ['tr','en'])byId(code).onclick=()=>language(code);
 steps.forEach((btn,j)=>btn.onclick=()=>select(j));
-byId('zoom').onclick=byId('enlarge').onclick=()=>{dialog.querySelector('img').src=demo.src;dialog.showModal()};
+function showPreview(src,title){
+const img=dialog.querySelector('img');
+img.src=src;img.alt=title;dialog.setAttribute('aria-label',title);dialog.showModal();
+}
+byId('zoom').onclick=byId('enlarge').onclick=()=>showPreview(demo.src,demo.alt);
+byId('setupRecording').onclick=e=>showPreview(e.currentTarget.dataset.recording,e.currentTarget.textContent);
 dialog.onclick=()=>dialog.close();
 dialog.onclose=()=>dialog.querySelector('img').removeAttribute('src');
 language(location.hash==='#en'?'en':'tr');

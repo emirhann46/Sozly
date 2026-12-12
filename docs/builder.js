@@ -19,7 +19,7 @@
     pick: 'Setup options', system: 'Operating system', from: 'Source language',
     to: 'Target language', both: 'Download the reverse direction too',
     install: 'Setup command', copy: 'Copy command', after: 'Launch after setup',
-    guide: 'First-time setup',
+    guide: 'First-time setup', languages: 'Guides in 50 languages',
     before: 'Install the Python packages and Tesseract first. Run this command from the project folder with your virtual environment active.'
   };
   const elements = [...document.querySelectorAll('[data-i]')];

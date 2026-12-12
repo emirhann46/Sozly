@@ -2,23 +2,26 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 from dataclasses import dataclass
 import threading
 from PIL import Image
 from PySide6.QtCore import QObject, QRect, Qt, QThreadPool, QTimer, Signal, Slot
-from PySide6.QtGui import QColor, QCursor, QImage, QKeySequence, QPainter, QPen, QShortcut
+from PySide6.QtGui import QColor, QCursor, QIcon, QImage, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabel,
     QPlainTextEdit, QProgressBar, QPushButton, QVBoxLayout, QWidget, QTabWidget,
-    QListWidget, QListWidgetItem, QLineEdit)
+    QListWidget, QListWidgetItem, QLineEdit, QSizePolicy)
 
 from community_models import Manager, ModelError
 from portable_shortcuts import Shortcuts
-from layout import Line, drag, hit, scan, scan_region, sentence, span
+from language_labels import tr_name, turkish_languages
+from layout import Line, drag, hit, highlight_rects, scan, scan_region, sentence, span
 
 STYLE = """
 QWidget { background: #f6f8fd; color: #172342; font-size: 14px; }
 QLabel { background: transparent; }
 #title { font-weight: 700; font-size: 23px; }
+#direction { font-weight: 600; color: #123f42; font-size: 16px; }
 #muted { color: #4e6081; font-size: 13px; }
 #status { border-radius: 14px; background: #182749; color: white; padding: 8px 16px; }
 QFrame#card { background: #f6f8fd; border: 1px solid #d5ddee; border-radius: 16px; }
@@ -96,6 +99,32 @@ def card_position(region, width, height, screen_width, screen_height):
     return max(8, int(x)), max(8, min(int(y), screen_height - height - 8))
 
 
+class DirectionLabel(QLabel):
+    """Retain both endpoints on a single line, even for long language names."""
+    def __init__(self, pair):
+        super().__init__()
+        self.setTextFormat(Qt.PlainText)
+        self.setWordWrap(False)
+        self.setObjectName('direction')
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.setToolTip(pair.label)
+        self.setAccessibleName(pair.label)
+        parts = pair.label.split(' → ')
+        short = [pair.source.upper(), pair.target.upper()]
+        if len(parts) == 3:
+            short.insert(1, 'EN')
+        self.captions = [pair.label, ' → '.join(short)]
+        self.setText(pair.label)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        metrics = self.fontMetrics()
+        width = self.contentsRect().width()
+        full, compact = self.captions
+        caption = full if metrics.horizontalAdvance(full) <= width else compact
+        self.setText(metrics.elidedText(caption, Qt.ElideMiddle, width))
+
+
 class Editor(QPlainTextEdit):
     accepted = Signal()
 
@@ -120,6 +149,7 @@ class Overlay(QWidget):
         self.revision = 0
         self.rows, self.selected = [], []
         self.hover = self.start = self.region = None
+        self.dragging = False
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.setInterval(300)
@@ -139,8 +169,16 @@ class Overlay(QWidget):
         layout = QVBoxLayout(self.card)
         layout.setContentsMargins(16, 16, 16, 16)
         top = QHBoxLayout()
-        top.addWidget(label("Sozly    ·    " + self.pair.label))
-        top.addStretch()
+        mark = QLabel()
+        mark.setAccessibleName('Sozly')
+        icon = QIcon(str(Path(__file__).resolve().parent / 'docs/assets/mark.svg'))
+        if icon.isNull():
+            mark.setText('Sozly')
+        else:
+            mark.setPixmap(icon.pixmap(30, 30))
+        top.addWidget(mark)
+        self.direction_label = DirectionLabel(self.pair)
+        top.addWidget(self.direction_label, 1)
         top.addWidget(button('Diller', self.languages))
         layout.addLayout(top)
         self.editor = Editor()
@@ -237,18 +275,36 @@ class Overlay(QWidget):
 
     def rectangle(self, x, y, right, bottom):
         sx, sy = self.width() / self.image.width, self.height() / self.image.height
-        return QRect(round(min(x, right)*sx), round(min(y, bottom)*sy),
-                     round(abs(right-x)*sx), round(abs(bottom-y)*sy))
+        # Transform *edges*, not dimensions. Otherwise fractional DPR can move
+        # the last painted pixel one row away from its corresponding glyph.
+        x1, x2 = sorted((round(x*sx), round(right*sx)))
+        y1, y2 = sorted((round(y*sy), round(bottom*sy)))
+        return QRect(x1, y1, x2-x1, y2-y1)
 
     def paintEvent(self, event):
         p = QPainter(self)
         p.drawPixmap(self.rect(), self.frame)
         p.fillRect(self.rect(), QColor(12, 24, 60, 52))
-        for item in self.selected + ([self.hover] if self.hover else []):
-            rect = self.rectangle(item.x, item.y, item.right, item.y + item.h).adjusted(-2, -2, 2, 2)
-            p.fillRect(rect, QColor(255, 205, 72, 120))
-            p.setPen(QPen(QColor('#dc9f12'), 2))
-            p.drawLine(rect.bottomLeft(), rect.bottomRight())
+        p.setRenderHint(QPainter.Antialiasing)
+        selected = []
+        for active, items in ((True, self.selected), (False, [self.hover] if self.hover else [])):
+            for x, y, width, height in highlight_rects(items):
+                rect = self.rectangle(x, y, x+width, y+height)
+                if active:
+                    selected.append(rect)
+                elif any(rect.intersects(r) for r in selected):
+                    continue
+                # Restore contrast before tinting the full line band. The
+                # accent is drawn in the padding, clear of the descenders.
+                rect.adjust(-2, -2, 2, 2)
+                p.save()
+                p.setClipRect(rect)
+                p.drawPixmap(self.rect(), self.frame)
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor(255, 193, 48, 78 if active else 48))
+                p.drawRoundedRect(rect, 3, 3)
+                p.fillRect(rect.left()+1, rect.bottom()-1, rect.width()-2, 2, QColor('#de9518' if active else '#edae38'))
+                p.restore()
         if self.region:
             p.setPen(QPen(QColor('#435fc2'), 2))
             p.drawRect(self.rectangle(*self.region))
@@ -261,6 +317,7 @@ class Overlay(QWidget):
         self.timer.stop()
         self.card.hide()
         self.hover = self.region = None
+        self.dragging = False
         x, y = self.start = self.point(event)
         self.row, self.item = hit(self.rows, x, y)
         if event.modifiers() & Qt.ShiftModifier:
@@ -280,7 +337,9 @@ class Overlay(QWidget):
             self.hover = hit(self.rows, x, y)[1]
         elif not self.item:
             self.region = (*self.start, x, y)
-        elif abs(x - self.start[0]) > 6 or abs(y - self.start[1]) > 6:
+        elif (self.dragging or abs(x - self.start[0]) * self.width() > 6*self.image.width
+              or abs(y - self.start[1]) * self.height() > 6*self.image.height):
+            self.dragging = True
             self.selected = (drag(self.rows, self.row, y) if isinstance(self.item, Line)
                              else span(self.rows, self.row, self.item, x, y))
         self.update()
@@ -294,7 +353,8 @@ class Overlay(QWidget):
             self.display(self.selected)
             return
         region = self.region
-        if min(abs(region[0]-region[2]), abs(region[1]-region[3])) < 7:
+        rect = self.rectangle(*region)
+        if min(rect.width(), rect.height()) < 7:
             self.region = None
             self.update()
             return
@@ -311,6 +371,7 @@ class Overlay(QWidget):
     def display(self, rows):
         self.selected = rows
         if not rows:
+            self.update()
             self.message('Bu alanda metin bulunamadı. Shift ile yeniden seçin.')
             return
         self.message('Başka bir metin seçebilir veya düzenleyebilirsiniz.')
@@ -365,7 +426,7 @@ class Launcher(QWidget):
             group.addWidget(field)
             row.addLayout(group, 1)
         layout.addLayout(row)
-        self.names = dict(manager.languages())
+        self.names = dict(turkish_languages(manager.languages()))
         for code, name in self.names.items():
             if any(p.source == code for p in manager.pairs.values()):
                 self.source.addItem(f'{name} ({code})', code)
@@ -429,8 +490,9 @@ class Launcher(QWidget):
             self.items[code] = item
         layout.addWidget(self.package_list)
         def filter_languages(query):
-            for item in self.items.values():
-                item.setHidden(query.casefold() not in item.text().casefold())
+            visible = dict(turkish_languages(self.manager.languages(), query))
+            for code, item in self.items.items():
+                item.setHidden(code not in visible)
         search.textChanged.connect(filter_languages)
         self.summary = label('', 'muted')
         layout.addWidget(self.summary)

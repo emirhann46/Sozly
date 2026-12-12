@@ -21,6 +21,11 @@ class Line(Word):
         x=parts[0].x;y=min(w.y for w in parts)
         super().__init__(x,y,max(w.right for w in parts)-x,max(w.y+w.h for w in parts)-y,' '.join(w.text for w in parts))
         self.edge=max(55,min(82,self.h*4))
+        # A short word and an accented neighbour share one visual text
+        # band. Keep the original ink boxes intact for OCR and hit testing.
+        group=object()
+        for index,word in enumerate(parts):
+            word._highlight=(group,index,self.y,self.h)
     def zone(self,x,y):
         if not self.y-4<=y<=self.y+self.h+4:return None
         if self.right<x<=self.right+self.edge:return self
@@ -28,13 +33,39 @@ class Line(Word):
             w=min(self.words,key=lambda w:max(0,w.x-x,x-w.right))
             if w.x-4<=x<=w.right+4:return w
         return None
+def highlight_rects(items):
+    """Group contiguous selected words on a line into one unpadded box.
+
+    The band's top and bottom remain stationary while extending a selection.
+    Use the original line and word index so neither a skipped word nor a
+    separate column is painted. Line and standalone Word objects also work.
+    """
+    runs=[]
+    last=None
+    for item in items:
+        band=getattr(item,'_highlight',None)
+        if band is None:
+            runs.append(item.rect())
+        else:
+            row,index,top,height=band
+            if last is not None and row==last[0] and index==last[1]+1:
+                left,_,width,_=runs[-1]
+                runs[-1]=(left,top,max(left+width,item.right)-left,height)
+            else:
+                runs.append((item.x,top,item.w,height))
+        last=band
+    return runs
+
 def lines(words):
     rows=[]
     for w in sorted(words,key=lambda w:w.cy):
         for row in reversed(rows[-5:]):
             avg=statistics.median(i.cy for i in row)
             height=statistics.median(i.h for i in row)
-            if abs(w.cy-avg)<=max(4,min(w.h,height)*.48):
+            # A short x-height word can sit entirely inside the height
+            # of a capital or a word with both an accent and a descender.
+            tolerance=max(4,min(w.h,height)*.48,min(abs(w.h-height)/2,min(w.h,height)*.65))
+            if abs(w.cy-avg)<=tolerance:
                 row.append(w);break
         else:rows.append([w])
     result=[]
@@ -50,7 +81,13 @@ def lines(words):
     return sorted(result,key=lambda r:(r.cy,r.x))
 def hit(rows,x,y):
     options=[r for r in rows if r.x-5<=x<=r.right+r.edge and abs(r.cy-y)<=r.h/2+5]
-    for r in sorted(options,key=lambda r:abs(r.cy-y)):
+    # A line ending's generous click area may overlap the next column
+    # when its baseline is offset. Prefer actual text over a line handle.
+    def rank(r):
+        inside=r.x<=x<=r.right
+        vertical=max(0,r.y-y,y-r.y-r.h)
+        return (not inside,vertical,abs(r.cy-y))
+    for r in sorted(options,key=rank):
         item=r.zone(x,y)
         if item:return r,item
     return None,None

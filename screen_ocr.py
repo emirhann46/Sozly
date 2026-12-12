@@ -39,6 +39,10 @@ def _read(gray,scale,mode,tool,data,languages):
     result=subprocess.run(args,input=stream.getvalue(),capture_output=True,
                           env=dict(os.environ,OMP_THREAD_LIMIT='1'),timeout=26)
     if result.returncode:raise RuntimeError('OCR')
+    # Tesseract reports pixel edges in the rounded, resized raster. Map
+    # each edge once, using its actual axis ratio. Independently rounding
+    # top + height can move a baseline by one pixel, even for adjacent words.
+    sx,sy=gray.width/width,gray.height/height
     tokens=[]
     for line in result.stdout.decode(errors='replace').splitlines():
         p=line.split('\t',11)
@@ -46,7 +50,10 @@ def _read(gray,scale,mode,tool,data,languages):
         text=p[11].strip()
         if not text:continue
         score=float(p[10])
-        x,y,w,h=(round(int(v)/scale) for v in p[6:10])
+        left,top,box_width,box_height=map(int,p[6:10])
+        x,y=max(0,round(left*sx)),max(0,round(top*sy))
+        w=min(gray.width,round((left+box_width)*sx))-x
+        h=min(gray.height,round((top+box_height)*sy))-y
         if w<1 or h<1:continue
         tokens.append(_Token(x,y,w,h,text,score))
     return _join_punctuation(tokens)
@@ -98,7 +105,44 @@ def _prefer(primary,alternate):
             return True
     return alternate.confidence>max(75,primary.confidence+10)
 
-def _merge(sparse,block):
+def _continuous_ink(gray,whole,parts):
+    """Recover a split label only if another pass sees the missing glyphs."""
+    if gray is None or len(parts)!=2 or whole.confidence<85:return False
+    left,right=sorted(parts,key=lambda w:w.x)
+    if not (whole.text.startswith(left.text) and whole.text.endswith(right.text)
+            and len(whole.text)>len(left.text)+len(right.text)
+            and abs(whole.x-left.x)<=2 and abs(whole.right-right.right)<=2
+            and left.right+max(3,.2*whole.h)<right.x):
+        return False
+    # Do not join words separated by whitespace, even if the second pass
+    # has classified the entire area as a single word.
+    gap=gray.crop((left.right,whole.y,right.x,whole.bottom))
+    low,high=gap.getextrema()
+    if high-low<48:return False
+    columns,_=gap.point(lambda v:255 if v<(low+high)/2 else 0).getprojection()
+    blank=0
+    for column in columns:
+        blank=0 if column else blank+1
+        if blank>max(2,.22*whole.h):return False
+    return True
+
+def _tighten_vertical(gray,word):
+    # Tesseract may include a few empty rows on either side of one word.
+    # Trim only uniform paper on the contrast-normalized background. Never
+    # infer an offset from the font or alter descenders and accents.
+    if gray is None or word.h<10 or word.w<8:return word
+    ink=gray.crop((word.x,word.y,word.right,word.bottom))
+    low,high=ink.getextrema()
+    if high-low<45:return word
+    _,rows=ink.point([255 if i<high-10 else 0 for i in range(256)]).getprojection()
+    if not any(rows):return word
+    limit=min(4,word.h//5)
+    above=min(limit,rows.index(1))
+    below=min(limit,rows[::-1].index(1))
+    if not above and not below:return word
+    return replace(word,y=word.y+above,h=word.h-above-below)
+
+def _merge(sparse,block,gray=None):
     # Sparse segmentation keeps menus and separate columns independent.
     # Block segmentation recovers very short labels, isolated digits and
     # cases where the sparse pass has fused a short word into its neighbor.
@@ -122,14 +166,19 @@ def _merge(sparse,block):
     output=[]
     fragments=set()
     for b,candidates in parts.items():
-        if b.h<20 or b.confidence<85 or len(candidates)<3:continue
+        if b.h<20 or b.confidence<85 or len(candidates)<2:continue
+        if any(w in fragments for w in candidates):continue
+        if _continuous_ink(gray,b,candidates):
+            output.append(b)
+            fragments.update(candidates)
+            continue
+        if len(candidates)<3:continue
         if any(w.x<b.x-4 or w.right>b.right+4 or w.bottom>b.bottom+4 for w in candidates):continue
         marks=[w for w in candidates if w.h<.45*b.h and w.y<b.y+.35*b.h]
         body=sorted((w for w in candidates if w.h>=.55*b.h),key=lambda w:w.x)
         if not marks or len(body)<2:continue
         if any(v.x-u.right>.18*b.h for u,v in zip(body,body[1:])):continue
         if abs(sum(len(w.text) for w in body)-len(b.text))>1:continue
-        if any(w in fragments for w in candidates):continue
         output.append(b)
         fragments.update(candidates)
     for a,matching in zip(sparse,matches):
@@ -151,7 +200,8 @@ def _merge(sparse,block):
     for b in block:
         if b not in claimed and b.confidence>=42 and b.h<120 and b.w<max(64,b.h*len(b.text)*2):
             output.append(b)
-    return [(w.x,w.y,w.w,w.h,w.text) for w in output]
+    tight=(_tighten_vertical(gray,w) for w in output)
+    return [(w.x,w.y,w.w,w.h,w.text) for w in tight]
 
 def recognize(image,*,tool=_TOOL,data=_DATA,languages='eng',region=False):
     gray=image.convert('L')
@@ -172,6 +222,6 @@ def recognize(image,*,tool=_TOOL,data=_DATA,languages='eng',region=False):
         for task in tasks:
             try:results.append(task.result())
             except (OSError,RuntimeError,subprocess.TimeoutExpired):results.append([])
-    records=_merge(*results)
+    records=_merge(*results,gray=gray)
     if region:return [(x-8,y-8,w,h,text) for x,y,w,h,text in records]
     return records

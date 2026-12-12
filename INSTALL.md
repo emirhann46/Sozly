@@ -1,6 +1,6 @@
 # Install and run Sozly
 
-Sozly is source code, not a prebuilt Windows installer or a signed macOS application. Python **3.11 or 3.12** is recommended. The shared setup CLI runs without GTK or Qt; translation needs the Python dependencies, and screen recognition also needs a separately installed Tesseract executable.
+Sozly runs from source. Python **3.11 or 3.12** is recommended. The shared setup CLI runs without GTK or Qt; translation needs the Python dependencies, and screen recognition also needs a separately installed Tesseract executable.
 
 The same CLI is used on Linux, Windows and macOS. Linux model download/translation and GTK rendering have been exercised. The portable UI is a preview: see [PORTABLE.md](PORTABLE.md) for the exact tested scope and OS-specific capture permissions. Native Windows and macOS operation has not been tested on those systems.
 
@@ -8,7 +8,7 @@ The same CLI is used on Linux, Windows and macOS. Linux model download/translati
 
 On the [Sozly repository](https://github.com/emirhann46/Sozly), use **Code → Download ZIP**, then extract the entire archive into a normal writable folder. Do not open `sozly.py` from inside the ZIP, or download that file alone: the `data`, `layout`, OCR and UI modules are required. Open a terminal in the extracted folder.
 
-Git users can instead run this after the repository has been published:
+You can also clone the repository with Git.
 
 ```sh
 git clone https://github.com/emirhann46/Sozly.git
@@ -27,8 +27,8 @@ sudo apt install python3 python3-venv python3-gi python3-gi-cairo gir1.2-gtk-3.0
 python3 -m venv --system-site-packages .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python sozly.py setup --pair tr-en --both --dry-run
-python sozly.py setup --pair tr-en --both
+python sozly.py setup --pair en-tr --both --dry-run
+python sozly.py setup --pair en-tr --both
 python sozly.py run
 ```
 
@@ -45,8 +45,8 @@ Windows PowerShell / Command Prompt:
 ```text
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-portable.txt
-.venv\Scripts\python sozly.py setup --pair tr-en --both --dry-run
-.venv\Scripts\python sozly.py setup --pair tr-en --both
+.venv\Scripts\python sozly.py setup --pair en-tr --both --dry-run
+.venv\Scripts\python sozly.py setup --pair en-tr --both
 .venv\Scripts\python sozly.py run --ui portable
 ```
 
@@ -55,8 +55,8 @@ macOS:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-portable.txt
-.venv/bin/python sozly.py setup --pair tr-en --both --dry-run
-.venv/bin/python sozly.py setup --pair tr-en --both
+.venv/bin/python sozly.py setup --pair en-tr --both --dry-run
+.venv/bin/python sozly.py setup --pair en-tr --both
 .venv/bin/python sozly.py run --ui portable
 ```
 
@@ -79,30 +79,30 @@ The following examples assume the virtual environment is active. `python3` can r
 python sozly.py setup --list
 
 # One direction, including OCR for the source language.
-python sozly.py setup --pair tr-en
+python sozly.py setup --pair en-tr
 
 # Two directions and both source OCR languages.
-python sozly.py setup --pair tr-en --both
+python sozly.py setup --pair en-tr --both
 
 # Multiple requested directions. Each --pair may use an English bridge.
-python sozly.py setup --pair tr-fr --pair de-es --both --dry-run
-python sozly.py setup --pair tr-fr --pair de-es --both
+python sozly.py setup --pair en-tr --pair de-fr --both --dry-run
+python sozly.py setup --pair en-tr --pair de-fr --both
 
 # All directions among your chosen languages, with a deduplicated English hub.
-python sozly.py setup --languages tr,en,es,de --dry-run
-python sozly.py setup --languages tr,en,es,de
+python sozly.py setup --languages en,tr,fr,de --dry-run
+python sozly.py setup --languages en,tr,fr,de
 
 # Equivalent short form for one pair; without arguments, an interactive prompt.
-python sozly.py setup tr en
+python sozly.py setup en tr
 
 # Text-only setup; omit OCR downloads.
-python sozly.py setup --pair en-es --no-ocr
+python sozly.py setup --pair en-tr --no-ocr
 
 # Explicit metadata refresh. It does not fetch every language model.
 python sozly.py setup --refresh --list
 ```
 
-`--pair` is repeatable. `--languages` accepts a comma-separated list of supported codes without a fixed small-language limit; it is naturally limited to languages in the catalog. Three or more selected languages use English as a translation hub. For example, `tr,en,es,de` needs **six physical directions**, rather than twelve pairwise packages. Selecting `tr,es,de` also uses English internally, but does **not** download English OCR because English was not selected as an input language. With two languages, direct packages are preferred; an English route is used when a direct pair is unavailable. Existing valid models are not downloaded again.
+`--pair` is repeatable. `--languages` accepts a comma-separated list of supported codes without a fixed small-language limit; it is naturally limited to languages in the catalog. Three or more selected languages use English as a translation hub. For example, `en,tr,fr,de` needs **six physical directions**, rather than twelve pairwise packages. Selecting `tr,fr,de` also uses English internally, but does **not** download English OCR because English was not selected as an input language. With two languages, direct packages are preferred; an English route is used when a direct pair is unavailable. Existing valid models are not downloaded again.
 
 The first explicit pair, or the first two codes in `--languages`, becomes the default direction. Requested unavailable routes fail before any model is downloaded. `--dry-run` shows every physical package, source OCR language, missing direction, and intermediate-language route without a network request or settings/model write. It also suppresses `--refresh` while planning. English bridging performs two translations and can reduce quality.
 
@@ -111,10 +111,10 @@ Each selected direction is downloaded separately; the official catalog currently
 ## Translate, inspect and remove
 
 ```sh
-python sozly.py translate --source en --target es --text "Hello! How are you?"
+python sozly.py translate --source en --target tr --text "Hello! How are you?"
 python sozly.py models
 python sozly.py settings
-python sozly.py remove --pair en-es
+python sozly.py remove --pair en-tr
 python sozly.py run --capture
 ```
 
@@ -138,9 +138,9 @@ The source and tokenization engine run locally. Long text is split locally, with
 
 ```sh
 python -m unittest discover -s tests -v
-python sozly.py setup --languages tr,en,es,de --dry-run
+python sozly.py setup --languages en,tr,fr,de --dry-run
 ```
 
-Model tests use the standard library. Layout tests require Pillow. Portable UI tests skip when PySide6 is unavailable. Linux verification included an actual official English→Spanish download, local SHA-256 verification, OCR-language download, persisted selection, and synthetic image OCR → local translation. `Hello! How are you?` produced `¡Hola! ¿Cómo estás?`. A real Turkish→English package was also downloaded into temporary isolated storage: the installed Turkish→English→Spanish route translated `Merhaba! Nasılsın?` to `¡Hola! ¿Cómo estás?`; both route planning and persisted indirect selection were checked. Temporary test models were removed. This is a smoke test, not a quality benchmark for all 50 languages. No native Windows/macOS test or signed binary distribution is claimed.
+Model tests use the standard library. Layout tests require Pillow. Portable UI tests skip when PySide6 is unavailable. Linux verification covered real model downloads, local SHA-256 verification, OCR data, the saved language direction and translation through English. The [recorded demo](docs/assets/sozly-demo.gif) shows English → Turkish in the portable preview on Linux using a sample image. It demonstrates one model and one layout. Translation quality varies by language and text.
 
 If `gi` is missing, use the distribution's PyGObject packages and create the GTK environment with `--system-site-packages`. If a platform has no compatible CTranslate2 wheel, choose a supported Python/CPU combination; do not treat a successful source download as a successful runtime installation. If OCR fails, check `TESSERACT_CMD`, the selected source OCR language and local capture permissions. An installed translation model alone does not install the Tesseract executable.

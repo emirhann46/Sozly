@@ -1,6 +1,6 @@
 # Sozly · masaüstü önizlemesi
 
-Windows ve macOS için deneysel PySide6 arayüzü. Yerel Windows ve macOS cihazında henüz denenmedi. İzole Linux KWin oturumunda örnek bir ekran görüntüsü üzerinde Tesseract, İngilizce → İspanyolca modeli, fare seçimi, canlı düzenleme ve Esc sınandı. İşletim sisteminin gerçek masaüstünü yakalama adımı bu testin dışındadır. Linux için [GTK sürümü](README.md) varsayılandır.
+Windows ve macOS için deneysel PySide6 arayüzü. Yerel Windows ve macOS cihazında henüz denenmedi. İzole Linux KWin oturumunda örnek bir ekran görüntüsü üzerinde Tesseract, İngilizce → Türkçe modeli, fare seçimi, canlı düzenleme ve Esc sınandı. İşletim sisteminin gerçek masaüstünü yakalama adımı bu testin dışındadır. Linux için [GTK sürümü](README.md) varsayılandır.
 
 ## Kurulum
 
@@ -46,7 +46,7 @@ Sonraki açılışlarda `sh run-portable.command` komutuyla çalıştırabilirsi
 Örneğin, yedi dili önce indirmeden incelemek için sanal ortam etkinken aşağıdaki komutu çalıştırın. Windows'ta `python3` yerine `python` kullanabilirsiniz. Kurmak istediğinizde `--dry-run` bölümünü kaldırın.
 
 ```sh
-python3 sozly.py setup --languages tr,en,es,de,fr,it,ja --dry-run
+python3 sozly.py setup --languages en,tr,de,fr,it,ja,ko --dry-run
 ```
 
 ## Kısayol ayarları

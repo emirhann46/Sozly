@@ -4,6 +4,7 @@ import gi
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk, GLib
 from community_models import Manager, ModelError, OCR_CODES
+from language_labels import tr_name, turkish_languages
 
 class SettingsWindow(Gtk.Window):
     def __init__(self, manager=None, parent=None, on_change=None, show=True):
@@ -69,11 +70,11 @@ class SettingsWindow(Gtk.Window):
         source=self.source.get_active_id() or self.manager.settings['source'];target=self.target.get_active_id() or self.manager.settings['target']
         for combo,selected in [(self.source,source),(self.target,target)]:
             combo.remove_all()
-            for code,name in self.manager.languages(): combo.append(code,f'{name} ({code})')
+            for code,name in turkish_languages(self.manager.languages()): combo.append(code,f'{name} ({code})')
             combo.set_active_id(selected)
     def fill_languages(self):
         for row in self.languages.get_children():row.destroy()
-        languages=self.manager.languages(self.search.get_text())
+        languages=turkish_languages(self.manager.languages(),self.search.get_text())
         self.count.set_text(f'{len(languages)} dil · çoklu indirme için işaretleyin')
         for code,name in languages:
             row=Gtk.ListBoxRow();row.code=code
@@ -99,7 +100,7 @@ class SettingsWindow(Gtk.Window):
         present=bool(path and self.manager.can_translate(source,target))
         direct=bool(source and target and self.manager.installed(source,target))
         if path:
-            title=self.manager.language_name(source)+' → '+self.manager.language_name(target)
+            title=tr_name(source)+' → '+tr_name(target)
             self.model_title.set_markup('<b>'+GLib.markup_escape_text(title)+'</b>')
             current=self.manager.settings.get('source')==source and self.manager.settings.get('target')==target
             route='İngilizce üzerinden · kalite düşebilir' if len(path)>2 else 'Doğrudan model'
@@ -163,7 +164,7 @@ class SettingsWindow(Gtk.Window):
             for code in plan['ocr']:
                 if self.cancel.is_set():raise ModelError('İndirme iptal edildi.')
                 if not self.manager.ocr_installed(code):
-                    GLib.idle_add(self.message.set_text,self.manager.language_name(code)+' · OCR indiriliyor')
+                    GLib.idle_add(self.message.set_text,tr_name(code)+' · OCR indiriliyor')
                     self.manager.install_ocr(code,self.set_progress,self.cancel)
     def show_group_plan(self):
         try:plan=self.manager.plan(languages=self.selected_languages)

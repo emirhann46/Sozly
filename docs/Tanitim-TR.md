@@ -1,25 +1,26 @@
-# Kopyalayamadığın cümleyi de çevir
+# Yan menüyü seçmeden bir sütunu çevir
 
-Bir PDF’deki tek bir kelimeyi anlamak için okumayı bırakıp cümleyi yeniden yazmak istemiyordum. Bir de sayfanın ortasındaki satırı seçtiğimde soldaki menü çeviriye karışıyordu. **Sozly** fikri bu iki sıkıntıdan çıktı.
+İki sütunlu bir sayfada yalnızca soldaki dört satırı çevirmek istedim. Sağdaki menü de aynı hizada. **Sozly**’yi geliştirirken amacım, fareyi tek sütunda aşağı sürükleyerek istediğim metni seçebilmekti.
 
-Diyelim ki İngilizce bir metinde “This beautiful garden is full of flowers.” cümlesine geldin. Yalnızca *beautiful* kelimesine tıklayabilirsin. İfadeyi bir bütün olarak görmek istersen *beautiful garden* boyunca sürükle. Cümleye çift tıklarsan tamamı seçilir.
+Kayıtta önce dört satırı birlikte çeviriyorum. Ardından *today* ve *beautiful* kelimelerine ayrı ayrı tıklıyorum. *every morning* ifadesini sürükleyerek seçince “her sabah” karşılığını görüyorum. Son cümlede bir kelimeye çift tıkladığımda kartta cümlenin tamamı ve çevirisi açılıyor.
 
-Linux’ta denediğim taşınabilir arayüzde İngilizce–İspanyolca modelinin ürettiği sonuç şu oldu.
+> We walk to the beach every morning.
+>
+> Her sabah plaja yürüyoruz.
 
-> Este hermoso jardín está lleno de flores.
-
-Burada en çok sevdiğim şey, aynı cümleyi birkaç farklı şekilde inceleyebilmek. Mesela *beautiful* kelimesini silip çevirinin nasıl değiştiğini görebiliyorsun. Küçük bir kelime gözden kaçarsa etrafına bir dikdörtgen çizerek daha yüksek büyütmeyle yeniden okutabiliyorsun.
+Aynı kartta farklı bir ifade de deneyebiliyorum. *morning* yerine *evening* yazınca çeviri “Her akşam plaja yürüyoruz.” oluyor. Küçük bir yazı gözden kaçarsa etrafına dikdörtgen çizerek yeniden okutabiliyorum.
 
 ## Nasıl denersin?
 
-Linux için kurulum rehberindeki Python bağımlılıklarını ve Tesseract’ı kur. Proje klasöründe sanal ortam açıkken İngilizce ve Türkçe için iki yönü de indirebilirsin.
+Linux için kurulum rehberindeki Python bağımlılıklarını ve Tesseract’ı kur. Proje klasöründe sanal ortam açıkken İngilizceden Türkçeye çeviri modelini indirebilirsin.
 
 ```sh
-python3 sozly.py setup --pair en-tr --both
-python3 sozly.py run
+python3 -m pip install -r requirements-portable.txt
+python3 sozly.py setup --pair en-tr
+python3 sozly.py run --ui portable
 ```
 
-Uygulama açıkken **Ekrandan seç** düğmesine bas. Metni seç, sonucu oku. Gerekirse kaynak metni düzeltip **Ctrl + Enter** ile yeniden çevir.
+Taşınabilir önizlemede **Ekrandaki metni seç** düğmesine bas. Metni düzenledikçe çeviri güncellenir. Linux Wayland’da GTK kurulumunu kullan. GTK’da **Ekrandan seç** ile başlayıp **Ctrl + Enter** ile düzenlemelerini yeniden çevirebilirsin.
 
 - Katalogda 50 dil için 100 doğrudan çeviri yönü var. Hangi yönlerin sunulduğunu `python3 sozly.py setup --list` ile kontrol edebilirsin.
 - Model ve OCR verilerini indirmek için internet gerekiyor. Sonrasında metin tanıma ve çeviri cihazında çalışıyor. Linux’ta Spectacle veya grim ile alınan geçici ekran görüntüsü okunduktan sonra siliniyor.
@@ -27,9 +28,10 @@ Uygulama açıkken **Ekrandan seç** düğmesine bas. Metni seç, sonucu oku. Ge
 
 Küçük yazılarda büyük **I** ile küçük **l** hâlâ karışabiliyor. Senin ekranında hangi kelimenin okunamadığını öğrenmek isterim. Bir örneği beklediğin metin, gördüğün sonuç ve ekran ölçeğiyle paylaşırsan yeniden deneyebilirim. Özel ekran görüntüsü göndermene gerek yok.
 
-
 [Sozly kaynak kodu ve kurulum rehberi](https://github.com/emirhann46/Sozly)
 
 ## Kısa paylaşım
 
-Taranmış bir PDF’de *beautiful garden* yazıyor. Sadece kelimeyi mi merak ettin? Tıkla. İfadeyi mi? Sürükle. Cümleyi mi? Çift tıkla. Sozly, Linux’ta seçtiğin yazıyı model kurulumundan sonra çevrimdışı çeviriyor. Küçük yazılarda denemeni isterim.
+Sozly ile tek bir kelimeyi çevirmek için tıkla, cümle için çift tıkla, birden çok satır için sütun boyunca aşağı sürükle. Bu açık kaynaklı ekran çevirmenini Linux’ta denedik. Dil paketlerini kurduktan sonra çevrimdışı kullanabilirsin.
+
+https://github.com/emirhann46/Sozly

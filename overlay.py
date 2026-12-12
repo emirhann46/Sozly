@@ -14,8 +14,9 @@ gi.require_version('Gtk','3.0');gi.require_version('Gdk','3.0');gi.require_versi
 from gi.repository import Gtk,Gdk,GLib,GdkPixbuf,Pango,PangoCairo
 from PIL import Image,ImageGrab
 from community_models import Manager,ModelError,APP_ID
-from layout import scan,scan_region,hit,span,sentence,Line
+from layout import scan,scan_region,highlight_rects,hit,span,sentence,Line
 from settings import show_settings
+from language_labels import tr_name
 
 
 def async_task(work,callback):
@@ -40,6 +41,33 @@ def capture_screen():
         raise ModelError('Wayland ekran yakalama için KDE Spectacle veya wlroots grim gerekli. Diğer masaüstlerinde taşınabilir arayüzü deneyin.')
     try:return ImageGrab.grab().convert('RGB')
     except Exception as exc:raise ModelError('Ekran yakalanamadı. Ekran iznini ve masaüstü desteğini kontrol edin.') from exc
+
+
+def draw_highlight(context, pixels, selected, hover):
+    """Use one level band per line and keep text legible on light and dark pages."""
+    bounds = highlight_rects(selected)
+    for active, rects in ((True, bounds), (False, highlight_rects([hover]) if hover else [])):
+        for x, y, width, height in rects:
+            if not active and any(x < a+w and a < x+width and y < b+h and b < y+height
+                                  for a, b, w, h in bounds):
+                continue
+            context.save()
+            context.rectangle(x-2, y-2, width+4, height+4)
+            context.clip()
+            Gdk.cairo_set_source_pixbuf(context, pixels, 0, 0)
+            context.paint()
+            radius = min(3, width/2+2, height/2+2)
+            context.set_source_rgba(1, .76, .19, .31 if active else .19)
+            left, right = x-2+radius, x+width+2-radius
+            top, bottom = y-2+radius, y+height+2-radius
+            for i, (cx, cy) in enumerate(((right, top), (right, bottom), (left, bottom), (left, top))):
+                context.arc(cx, cy, radius, (i-1)*1.570796327, i*1.570796327)
+            context.close_path()
+            context.fill()
+            context.set_source_rgba(.87, .58, .09, 1 if active else .70)
+            context.rectangle(x-1, y+height, width+2, 2)
+            context.fill()
+            context.restore()
 
 
 class Selection(Gtk.Window):
@@ -84,8 +112,7 @@ class Selection(Gtk.Window):
     def draw(self,widget,context):
         Gdk.cairo_set_source_pixbuf(context,self.pixbuf,0,0);context.paint()
         context.set_source_rgba(.04,.08,.16,.25);context.paint()
-        for item in self.selected or ([self.hover] if self.hover else []):
-            context.set_source_rgba(1,.78,.17,.45);context.rectangle(item.x-2,item.y-2,item.w+4,item.h+4);context.fill()
+        draw_highlight(context,self.pixbuf,self.selected,None if self.anchor else self.hover)
         if self.area:
             x,y,r,b=self.area;context.set_source_rgba(.3,.6,1,.23);context.rectangle(min(x,r),min(y,b),abs(r-x),abs(b-y));context.fill_preserve()
             context.set_source_rgba(.3,.65,1,.95);context.set_line_width(2);context.stroke()
@@ -106,7 +133,8 @@ class Selection(Gtk.Window):
         if event.button!=1:return
         if self.pending:GLib.source_remove(self.pending);self.pending=None
         row,item=hit(self.rows,event.x,event.y);self.start=(event.x,event.y);self.dragging=False;self.double=event.type==Gdk.EventType.DOUBLE_BUTTON_PRESS
-        if row and item:
+        self.hover=None
+        if row and item and not event.state & Gdk.ModifierType.SHIFT_MASK:
             self.anchor=(row,item)
             self.selected=sentence(self.rows,row,item) if self.double else (item.words if isinstance(item,Line) else [item])
         else:self.anchor=None;self.selected=[];self.area=(*self.start,event.x,event.y)
@@ -145,9 +173,13 @@ class App(Gtk.Window):
         self.connect('key-press-event',self.key)
         outer=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12);self.add(outer)
         header=Gtk.Box(spacing=10);outer.pack_start(header,False,False,0)
-        title=Gtk.Label(xalign=0);title.set_markup('<big><b>Sozly</b></big>');header.pack_start(title,True,True,0)
+        title=Gtk.Label(xalign=0);title.set_markup('<big><b>Sozly</b></big>');header.pack_start(title,False,False,0)
+        self.direction=Gtk.Label(xalign=0)
+        self.direction.set_single_line_mode(True)
+        self.direction.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        self.direction.connect('size-allocate', self.fit_direction)
+        header.pack_start(self.direction,True,True,0)
         gear=Gtk.Button.new_from_icon_name('emblem-system-symbolic',Gtk.IconSize.BUTTON);gear.set_tooltip_text('Diller ve indirmeler');gear.connect('clicked',lambda *_:self.settings());header.pack_start(gear,False,False,0)
-        self.direction=Gtk.Label(xalign=0);outer.pack_start(self.direction,False,False,0)
         row=Gtk.Box(spacing=8);outer.pack_start(row,False,False,0)
         screen=Gtk.Button(label='Ekrandan seç');screen.connect('clicked',lambda *_:self.capture());row.pack_start(screen,True,True,0)
         swap=Gtk.Button(label='⇄');swap.set_tooltip_text('İndirilmiş ters yöne geç');swap.connect('clicked',lambda *_:self.swap());row.pack_start(swap,False,False,0)
@@ -170,11 +202,25 @@ class App(Gtk.Window):
         if event.state&Gdk.ModifierType.CONTROL_MASK and event.keyval==Gdk.KEY_Return:self.translate();return True
         return False
     def edited(self):self.generation+=1
+    def fit_direction(self, label, allocation):
+        full, compact = self.direction_captions
+        width = label.create_pango_layout(full).get_pixel_size()[0]
+        value = full if width <= allocation.width else compact
+        if label.get_text() != value:
+            label.set_text(value)
+
     def update_direction(self):
         source,target=self.manager.settings['source'],self.manager.settings['target']
-        try:title=self.manager.language_name(source)+' → '+self.manager.language_name(target)
-        except ModelError:title=source+' → '+target
-        self.direction.set_text(title+(' · yerel model hazır' if self.manager.can_translate(source,target) else ' · model indirmek için ⚙'))
+        installed = self.manager.route(source, target)
+        route = installed or self.manager.route(source, target, False) or [source, target]
+        title = ' → '.join(tr_name(code) for code in route)
+        compact = ' → '.join(code.upper() for code in route)
+        status = '' if installed else ' · model indir ⚙'
+        self.direction_captions = (title + status, compact + status)
+        self.direction.set_tooltip_text(title + (' · yerel model hazır' if installed else status))
+        self.direction.get_accessible().set_name(title)
+        self.fit_direction(self.direction, self.direction.get_allocation())
+
     def settings(self):
         if self.settings_window and not self.settings_window.closed:self.settings_window.present();return
         self.settings_window=show_settings(parent=self,manager=self.manager,on_change=lambda *_:self.settings_changed())

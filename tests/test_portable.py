@@ -82,5 +82,36 @@ class PortableTests(unittest.TestCase):
                 launcher.source.setCurrentIndex(launcher.source.findData('tr'))
                 launcher.target.setCurrentIndex(launcher.target.findData('fr'))
                 self.assertTrue(launcher.start.isEnabled())
-                self.assertIn('English',launcher.pair().label)
+                self.assertIn('İngilizce',launcher.pair().label)
             launcher.deleteLater()
+
+    def test_single_line_route(self):
+        from portable import Direction, DirectionLabel
+        assert self.ui.tr_name('en') == 'İngilizce'
+        assert self.ui.tr_name('tr') == 'Türkçe'
+        for route, width, expected in [
+            (Direction('en','tr','İngilizce → Türkçe'), 275, 'İngilizce → Türkçe'),
+            (Direction('pb','zt','Portekizce (Brezilya) → İngilizce → Çince (Geleneksel)'), 155, 'PB → EN → ZT'),
+        ]:
+            widget = DirectionLabel(route)
+            widget.resize(width, 38)
+            widget.show()
+            self.app.processEvents()
+            self.assertFalse(widget.wordWrap())
+            self.assertEqual(widget.text(), expected)
+            self.assertEqual(widget.toolTip(), route.label)
+            widget.close()
+
+    def test_fractional_display_maps_both_edges_and_reverse_drags(self):
+        from types import SimpleNamespace
+        from portable import Overlay
+        for ratio in (1.0, 1.25, 1.5, 1.75, 2.0):
+            width, height = 960, 694
+            image = SimpleNamespace(width=round(width * ratio), height=round(height * ratio))
+            screen = SimpleNamespace(image=image, width=lambda: width, height=lambda: height)
+            sx, sy = width / image.width, height / image.height
+            for y in range(10, 210):
+                box = Overlay.rectangle(screen, 103, y, 285, y+17)
+                self.assertEqual(box, Overlay.rectangle(screen, 285, y+17, 103, y))
+                self.assertEqual(box.getCoords(), (round(103*sx), round(y*sy),
+                                                    round(285*sx)-1, round((y+17)*sy)-1))
