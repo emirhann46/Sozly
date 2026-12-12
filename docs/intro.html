@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Sozly · Ekrandan çeviri</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123b42;--link:#2849af;--dim:#425b67;--paper:#f1f7fc;--sun:#ffdf78}
+body{margin:0;background:var(--paper);font:17px/1.55 Lato,system-ui,sans-serif;color:var(--ink)}
+main,header,footer{width:min(1290px,91%);margin:auto}
+button,a{color:var(--link);cursor:pointer;font:inherit}
+button{background:transparent;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--link);outline-offset:5px}
+header,nav,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding-block:25px}
+.brand{gap:11px;font:bold 32px/1.2 Lato,sans-serif;letter-spacing:-1px}
+nav{gap:6px}nav button{padding:5px 12px;border-radius:20px;font-size:15px;font-weight:bold}
+nav [aria-pressed=true]{background:var(--ink);color:white}
+section{padding-block:clamp(34px,5vw,86px)}
+.hero{display:grid;grid-template-columns:37fr 63fr;gap:4%;align-items:center}
+h1,h2,p,figure{margin:0}
+h1{font-weight:900;font-size:clamp(42px,5.1vw,80px);letter-spacing:-.045em;line-height:1.03;text-wrap:balance}
+.hero p{font-size:clamp(17px,1.45vw,21px);max-width:36ch;color:var(--dim);margin:25px 0}
+.call{display:inline-block;font-weight:bold;border-radius:9px;padding:13px 24px;text-decoration:none;background:var(--link);color:white}
+figure button{display:block;cursor:zoom-in}
+img{display:block;width:100%;height:auto;border-radius:13px;box-shadow:0 18px 52px #1b455a22}
+figcaption{font-size:14px;color:var(--dim);margin-top:16px}
+.practice{background:white;padding-inline:5%;border-radius:24px}
+h2{font-size:clamp(28px,3vw,45px);line-height:1.1;letter-spacing:-.035em}
+blockquote{font:clamp(26px,3.4vw,48px)/1.38 'Noto Serif',Georgia,serif;margin:34px 0 0}
+mark{color:inherit;background:var(--sun);box-shadow:0 2px #9c6918}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:27px 0 12px}
+.steps button{padding:7px 14px;border-radius:8px;border:1px solid #bfccde;font-weight:bold}
+.steps button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.note,p{color:var(--dim);max-width:68ch}
+.note{min-height:2.9em}
+.setup{display:grid;grid-template-columns:41fr 59fr;gap:6%}
+.setup p{margin:16px 0}
+pre{background:var(--ink);color:white;padding:18px 24px;border-radius:12px;overflow-x:auto;font:clamp(12px,1.25vw,17px)/1.9 monospace}
+.setup>div{min-width:0}
+footer{padding-bottom:40px;font-size:15px;flex-wrap:wrap}
+dialog{border:none;padding:0;background:transparent;max-width:96vw;max-height:95vh;cursor:zoom-out}
+dialog img{max-height:86vh;max-width:96vw;width:auto;object-fit:contain}
+dialog::backdrop{background:#08232bea}
+dialog button{display:block;margin:12px auto 0;color:white}
+@media(max-width:830px){.hero,.setup{display:block}.hero figure{margin-top:36px}.hero p{max-width:50ch}.setup h2{max-width:18ch}.hero h1{max-width:15ch}header{padding-bottom:6px}.practice{padding-inline:6%}figcaption,.note{font-size:15px}}
+@media(max-width:460px){.steps button{font-size:14px;padding:6px 10px}pre{padding:13px}dialog img{width:100%}}
+</style>
+<header>
+<div class="brand"><svg width="41" height="41" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="3" width="38" height="38" rx="8" fill="#2849af"/><path d="M12 11h21v15H22l-8 7v-7h-2z" fill="white"/><path d="M16 16h13M16 21h9" stroke="#123b42" stroke-width="2.7"/><path d="M20 25h12v5H20z" fill="#ffdf78"/></svg>Sozly</div>
+<nav aria-label="Dil / Language"><button id="tr" lang="tr" aria-pressed="true">Türkçe</button><button id="en" lang="en" aria-pressed="false">English</button></nav>
+</header>
+<main>
+<section class="hero"><div>
+<h1 data-en="Keep your place on the page.">Okurken yerini kaybetme.</h1>
+<p data-en="Choose a word, a phrase or a sentence from your screen, even in a scanned PDF. Sozly translates it offline once you’ve installed a language pair.">Taranmış bir PDF’de bile ekrandan bir kelime, ifade ya da cümle seç. Sozly, dil çiftini kurduktan sonra çevrimdışı çevirir.</p>
+<a href="#setup" class="call" data-en="Get started on Linux">Linux’ta başla</a>
+</div>
+<figure><button id="zoom"><img src="images/translation.png" width="1536" height="864" alt="Sozly — English → Español"></button>
+<figcaption data-en="Portable preview on Linux. Click to enlarge the English-to-Spanish example.">Linux’ta taşınabilir önizleme. İngilizce–İspanyolca örneğini büyütmek için tıkla.</figcaption></figure>
+</section>
+<section class="practice">
+<h2 data-en="How much do you want to read?">Ne kadarını çevirmek istersin?</h2>
+<blockquote lang="en" id="phrase">This <mark>beautiful</mark> garden is full of flowers.</blockquote>
+<div class="steps"><button aria-pressed="true" data-en="Word">Kelime</button><button aria-pressed="false" data-en="Phrase">İfade</button><button aria-pressed="false" data-en="Sentence">Cümle</button></div>
+<p class="note" aria-live="polite" id="hint"></p>
+</section>
+<section id="setup" class="setup">
+<div><h2 data-en="Choose the languages you read.">Okuduğun dilleri seç.</h2>
+<p data-en="The catalog lists 100 direct translation directions across 50 languages. Install each direction separately. Recognition and translation run on your device.">Katalogda 50 dil için 100 doğrudan çeviri yönü var. Her yönü ayrı kurabilirsin. Ekran okuma ve çeviri cihazında yapılır.</p></div>
+<div><p data-en="Follow INSTALL.md to set up Python and Tesseract. In the project folder, activate the environment and run these commands for English to Spanish. The first command downloads the required models.">INSTALL.md ile Python ve Tesseract kurulumunu tamamla. Proje klasöründe sanal ortamı açıp İngilizceden İspanyolcaya çeviri için aşağıdaki komutları çalıştır. İlk komut gerekli modelleri indirir.</p>
+<pre>python3 sozly.py setup --pair en-es
+python3 sozly.py run</pre>
+<p data-en="In the Linux app, click Ekrandan seç to start. If two words merge, draw a rectangle around the text or edit it. Windows and macOS are preview targets awaiting native tests.">Linux’ta Ekrandan seç düğmesiyle başla. İki kelime birleşirse etrafına bir dikdörtgen çizerek yeniden okut veya metni düzenle. Windows ve macOS önizlemesi henüz bu sistemlerde denenmedi.</p></div>
+</section>
+</main>
+<footer><span data-en="Sozly · Open-source screen translation">Sozly · Açık kaynak ekran çevirisi</span><a href="https://github.com/emirhann46/Sozly" data-en="Source on GitHub">GitHub’da kaynak kod</a><a href="#top" data-en="Back to top">Başa dön</a></footer>
+<dialog id="imageView"><img alt="Sozly — English → Español"><button data-en="Close (Esc)">Kapat (Esc)</button></dialog>
+<script>
+const byId=id=>document.getElementById(id);
+let lang='tr', selection=0;
+const steps=[...document.querySelectorAll('.steps button')];
+const labels=[...document.querySelectorAll('[data-en]')];
+labels.forEach(label=>label.dataset.tr=label.textContent);
+const hints={tr:['Kelimeyi tek başına görmek için üzerine bir kez tıkla.','İki kelimeyi birlikte okumak için ilkinden ikincisine sürükle.','Cümleyi seçmek için bir kelimeye çift tıkla. Bu örnekte sonuç “Este hermoso jardín está lleno de flores.”'],en:['Click a word to look it up on its own.','Drag from the first word to the second to translate both together.','Double-click a word to select its sentence. In this example, the result is “Este hermoso jardín está lleno de flores.”']};
+function select(i){
+selection=i;
+const tokens=['This','beautiful','garden','is','full','of','flowers.'];
+const first=i===2?0:1,last=[1,2,6][i],mark=document.createElement('mark');
+mark.textContent=tokens.slice(first,last+1).join(' ');
+byId('phrase').replaceChildren(first?'This ':'',mark,last<6?' '+tokens.slice(last+1).join(' '):'');
+steps.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+byId('hint').textContent=hints[lang][i];
+}
+function language(value){
+lang=value;document.documentElement.lang=lang;
+document.title=lang==='en'?'Sozly · Screen translation':'Sozly · Ekrandan çeviri';
+for(const code of ['tr','en'])byId(code).setAttribute('aria-pressed',String(code===lang));
+labels.forEach(label=>label.textContent=label.dataset[lang]);select(selection);
+}
+for(const code of ['tr','en'])byId(code).onclick=()=>language(code);
+steps.forEach((btn,j)=>btn.onclick=()=>select(j));
+const dialog=byId('imageView');
+byId('zoom').onclick=()=>{dialog.querySelector('img').src=byId('zoom').querySelector('img').src;dialog.showModal()};
+dialog.onclick=()=>dialog.close();
+language(location.hash==='#en'?'en':'tr');
+</script>
+</html>

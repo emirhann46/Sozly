@@ -1,0 +1,5 @@
+# GTK/PyGObject, Pillow and Tesseract are platform/system dependencies; see README.
+ctranslate2>=4.4,<5
+sentencepiece>=0.2,<0.3
+sacremoses>=0.1,<0.2
+subword-nmt>=0.3.8,<0.4

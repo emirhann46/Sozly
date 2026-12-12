@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Sozly · Kurulum</title>
+  <link rel="stylesheet" href="builder.css">
+  <script src="catalog.js" defer></script>
+  <script src="builder.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#116451"/>
+        <path d="M10 14h17m-17 6h11m-11 6h14m1-5 5 5-5 5" stroke="#ecffe9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      Sozly
+    </div>
+    <nav><a id="readme" href="https://github.com/emirhann46/Sozly/blob/main/README.tr.md">README</a><div class="locales"><button id="tr" lang="tr">TR</button><button id="en" lang="en">EN</button></div></nav>
+  </header>
+  <main>
+    <h1 data-i="heading">Çeviri dillerini seç</h1>
+    <p class="intro" data-i="intro">İlk iki dil varsayılan çeviri yönünü belirler. İstersen daha fazla dil ekleyebilirsin.</p>
+    <noscript>JavaScript gerekli. Alternatif olarak terminalde python3 sozly.py setup --list komutunu çalıştırın.</noscript>
+    <div class="workbench">
+      <section id="options">
+        <div class="step"><b>01</b><h2 data-i="pick">Kurulum seçenekleri</h2></div>
+        <label for="platform" data-i="system">İşletim sistemi</label>
+        <select id="platform">
+          <option value="linux">Linux</option>
+          <option value="windows">Windows · PowerShell</option>
+          <option value="mac">macOS</option>
+        </select>
+        <div class="pair">
+          <div><label for="source" data-i="from">Kaynak dil</label><select id="source"></select></div>
+          <button id="swap" type="button" aria-label="Dilleri değiştir">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>
+          </button>
+          <div><label for="target" data-i="to">Hedef dil</label><select id="target"></select></div>
+        </div>
+        <label for="more" data-i="extra">Başka dil ekle</label>
+        <select id="more"></select>
+        <div id="chips" aria-live="polite"></div>
+        <label id="bothLabel" class="both"><input type="checkbox" id="both"><span data-i="both">Ters yönü de indir</span></label>
+        <p class="note" id="reverse"></p>
+      </section>
+      <section id="terminal">
+        <div class="step"><b>02</b><h2 data-i="install">Kurulum komutu</h2></div>
+        <div class="shell"><span id="pair"></span><span id="count"></span></div>
+        <pre><code id="command" tabindex="0"></code></pre>
+        <label class="both dry"><input type="checkbox" id="dry"><span data-i="dry">Yalnızca planı göster (indirme yapma)</span></label>
+        <button id="copy" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+          <span data-i="copy">Komutu kopyala</span>
+        </button>
+        <span id="copied" role="status"></span>
+        <p data-i="after">Kurulumdan sonra başlat</p>
+        <code id="launch" tabindex="0"></code>
+      </section>
+    </div>
+    <aside><a href="../INSTALL.md" id="guide" data-i="guide">İlk kurulum</a><span data-i="before">Önce Python bağımlılıklarını ve Tesseract'ı kur. Proje klasöründe sanal ortam etkinken komutu çalıştır.</span></aside>
+    <footer><span id="summary"></span><span><a href="https://github.com/argosopentech/argospm-index">Argos Open Technologies</a> · <a href="../data/ARGOS-CATALOG-LICENSE.txt">MIT</a></span></footer>
+  </main>
+</body>
+</html>

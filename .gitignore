@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.log
+*.tmp
+*.traineddata
+*.argosmodel
+*.zip
+.DS_Store
+Thumbs.db
+.coverage
+.pytest_cache/
+build/
+dist/
